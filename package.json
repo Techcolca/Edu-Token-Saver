@@ -1,0 +1,65 @@
+{
+  "name": "edu-token-saver",
+  "version": "2.0.0",
+  "description": "Reduce hasta un 70% los tokens de IA en herramientas educativas — caché semántica, multi-turno e integración con Moodle y Canvas",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "dev": "ts-node src/index.ts",
+    "example:tutor": "ts-node examples/tutor-virtual.ts",
+    "example:evaluaciones": "ts-node examples/generador-evaluaciones.ts",
+    "example:banco": "ts-node examples/banco-preguntas.ts",
+    "example:sqlite": "ts-node examples/tutor-sqlite.ts",
+    "example:multi-turno": "ts-node examples/multi-turno.ts",
+    "example:moodle": "ts-node examples/lms-moodle.ts",
+    "example:canvas": "ts-node examples/lms-canvas.ts",
+    "setup:db": "node scripts/run-setup.js",
+    "setup:sqlite": "node scripts/run-setup-sqlite.js",
+    "cache:cleanup": "node scripts/sqlite-cleanup.js"
+  },
+  "keywords": [
+    "education",
+    "ai",
+    "llm",
+    "cache",
+    "token-saving",
+    "openai",
+    "groq",
+    "semantic-cache",
+    "sqlite",
+    "edtech",
+    "educators",
+    "moodle",
+    "canvas",
+    "lms",
+    "lti",
+    "multi-turn",
+    "chatbot",
+    "tutor"
+  ],
+  "author": "Techcolca — EduVirtual (https://eduvirtual.ca)",
+  "license": "MIT",
+  "homepage": "https://eduvirtual.ca",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Techcolca/edu-token-saver"
+  },
+  "dependencies": {
+    "openai": "^4.47.1",
+    "groq-sdk": "^0.5.0",
+    "pg": "^8.11.5",
+    "dotenv": "^16.4.5"
+  },
+  "devDependencies": {
+    "@types/node": "^20.12.12",
+    "@types/pg": "^8.11.5",
+    "@types/better-sqlite3": "^7.6.10",
+    "typescript": "^5.4.5",
+    "ts-node": "^10.9.2"
+  },
+  "optionalDependencies": {
+    "@google/generative-ai": "^0.12.0",
+    "better-sqlite3": "^9.6.0"
+  }
+}
