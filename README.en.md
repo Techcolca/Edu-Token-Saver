@@ -1,18 +1,44 @@
+<div align="center">
+
 # 🎓 EduTokenSaver
 
-**Reduce AI token usage by up to 70% in your educational tools**
+### Reduce AI token costs by up to **70%** in your educational tools
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Node.js](https://img.shields.io/badge/Node.js-18%2B-green)](https://nodejs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0%2B-blue)](https://www.typescriptlang.org)
 [![Groq](https://img.shields.io/badge/Groq-Free-orange)](https://console.groq.com)
-[![EduVirtual](https://img.shields.io/badge/Used%20in-EduVirtual.ca-blueviolet)](https://eduvirtual.ca)
+[![Stars](https://img.shields.io/github/stars/Techcolca/edu-token-saver?style=social)](https://github.com/Techcolca/edu-token-saver/stargazers)
+[![EduVirtual](https://img.shields.io/badge/Battle--tested%20at-EduVirtual.ca-blueviolet)](https://eduvirtual.ca)
 
-> Based on the semantic cache system battle-tested in production at **[EduVirtual](https://eduvirtual.ca)** — an AI educational platform for schools and universities.
+**🌐 [Versión en español →](README.md)**
+
+</div>
+
+> **Saving money with this?** ⭐ Star it — helps more educators find it.
 
 ---
 
-## The Problem
+> Battle-tested in production at **[EduVirtual](https://eduvirtual.ca)** — an AI-powered educational platform serving schools and universities.
+
+---
+
+## 📋 Table of Contents
+
+- [The Problem](#-the-problem)
+- [Who is this for?](#-who-is-this-for)
+- [Why EduTokenSaver?](#-why-edutokensaver-and-not-something-else)
+- [How it works](#-how-it-works)
+- [Savings by volume](#-estimated-savings-by-volume)
+- [Quick start](#-quick-start-5-minutes)
+- [Usage](#-usage)
+- [LMS Integration](#-lms-integration--moodle-and-canvas)
+- [Examples](#-examples)
+- [Contributing](#-contributing)
+
+---
+
+## 🔥 The Problem
 
 In educational platforms, students ask **the same questions over and over again**:
 
@@ -22,21 +48,89 @@ Student B: "Explain photosynthesis"           → 820 tokens spent  ← same thi
 Student C: "How does photosynthesis work?"    → 790 tokens spent  ← same thing!
 ```
 
-**Without EduTokenSaver:** 3 calls × 800 tokens = 2,400 tokens ($0.00036)  
+**Without EduTokenSaver:** 3 calls × 800 tokens = 2,400 tokens ($0.00036)
 **With EduTokenSaver:** 1 call + 2 from cache = 800 tokens ($0.00012) → **67% savings**
 
+With 1,000 active students per month, savings can exceed **60–70%** on tokens.
+
 ---
 
-## How It Works
+## 🎯 Who is this for?
 
-1. **Semantic vectors** — Converts each question into a high-dimensional vector (via OpenAI or local embeddings with `@xenova/transformers`)
-2. **Similarity search** — When a new question arrives, uses HNSW index in pgvector to find similar cached answers (≥88% similarity)
-3. **Provider router** — If no cache hit, picks the cheapest available provider: **Groq (free) → Gemini → OpenAI**
+| If you are a... | EduTokenSaver helps you... |
+|---|---|
+| 🏫 **Educational institution** | Slash OpenAI bills with hundreds of students |
+| 👨‍💻 **EdTech developer** | Add semantic caching without building it from scratch |
+| 🎓 **Education startup** | Scale without AI costs growing at the same rate |
+| 🔬 **Researcher** | Reuse responses across repetitive experiments |
+| 👨‍🏫 **Teacher with your own bot** | Make your tutor dramatically more cost-efficient |
+
+---
+
+## 🏆 Why EduTokenSaver and not something else?
+
+| Feature | EduTokenSaver | Manual cache (dicts) | LangChain Cache | Generic Redis |
+|---|:---:|:---:|:---:|:---:|
+| Semantic similarity (not exact match) | ✅ | ❌ | ✅ | ❌ |
+| Works with zero config | ✅ | ✅ | ❌ | ❌ |
+| SQLite (no server needed) | ✅ | ❌ | ❌ | ❌ |
+| Multi-provider router | ✅ | ❌ | ❌ | ❌ |
+| Groq (free) built-in | ✅ | ❌ | ❌ | ❌ |
+| Moodle/Canvas integration | ✅ | ❌ | ❌ | ❌ |
+| Battle-tested in production | ✅ | — | ✅ | ✅ |
+| Education-focused | ✅ | ❌ | ❌ | ❌ |
+
+---
+
+## ⚙️ How it works
+
+```
+Student question
+       │
+       ▼
+┌──────────────────┐
+│ Embedding vector │  ← OpenAI text-embedding or @xenova/transformers (local, free)
+└────────┬─────────┘
+         │
+         ▼
+┌──────────────────┐   ≥ 88% similarity
+│  Cache search    │──────────────────────► Cached response (0 tokens) ✅
+└────────┬─────────┘
+         │ no hit
+         ▼
+┌──────────────────┐
+│   LLM Router     │  Groq (free) → Gemini → OpenAI
+└────────┬─────────┘
+         │
+         ▼
+┌──────────────────┐
+│  Save to cache   │  Next student with a similar question pays nothing
+└──────────────────┘
+```
+
+1. **Semantic vector** — Converts each question into a mathematical vector via embeddings
+2. **Similarity search** — Finds answers with ≥88% similarity using HNSW index in pgvector
+3. **Provider router** — On cache miss, picks cheapest available: **Groq (free) → Gemini → OpenAI**
 4. **Save for later** — Stores the new response with its vector for future queries
 
+📖 Deep dive: [docs/how-it-works.md](docs/how-it-works.md)
+
 ---
 
-## Quick Start (5 minutes)
+## 📊 Estimated savings by volume
+
+| Students/month | Without cache | With cache | Savings |
+|---|---|---|---|
+| 100 | ~$1.50 | ~$0.50 | **67%** |
+| 500 | ~$7.50 | ~$2.25 | **70%** |
+| 1,000 | ~$15.00 | ~$4.50 | **70%** |
+| 5,000 | ~$75.00 | ~$22.50 | **70%** |
+
+*Estimates based on gpt-4o-mini at 60% cache hit rate*
+
+---
+
+## 🚀 Quick Start (5 minutes)
 
 ```bash
 git clone https://github.com/Techcolca/edu-token-saver.git
@@ -47,17 +141,15 @@ cp .env.example .env
 npm run example:tutor
 ```
 
-### Cache options — choose what fits your setup
-
-EduTokenSaver automatically picks the best cache based on your `.env`:
+### Choose your cache backend
 
 | Option | Config needed | Savings | Persistent | Setup |
 |---|---|---|---|---|
 | **In-memory** | *(nothing)* | ~15-25% | ❌ | None |
-| **SQLite** | `SQLITE_PATH=./edu_cache.db` | ~30-45% | ✅ | `npm install better-sqlite3` |
+| **SQLite** ⭐ recommended | `SQLITE_PATH=./edu_cache.db` | ~30-45% | ✅ | `npm install better-sqlite3` |
 | **pgvector** | `DATABASE_URL` + `OPENAI_API_KEY` | ~60-70% | ✅ | Free PostgreSQL at [Neon](https://neon.tech) |
 
-**SQLite — easiest persistent option (no PostgreSQL needed):**
+#### SQLite — easiest persistent option (no PostgreSQL needed)
 
 ```bash
 npm install better-sqlite3
@@ -66,13 +158,24 @@ npm run setup:sqlite
 npm run example:sqlite
 ```
 
-📖 Full guide: [docs/setup-sqlite.md](docs/setup-sqlite.md)
+#### PostgreSQL + pgvector — maximum savings
+
+```env
+DATABASE_URL=postgresql://user:password@ep-xxx.neon.tech/neondb
+OPENAI_API_KEY=sk-xxxxxxxxxxxxxxxxxxxxxxxx
+```
+
+```bash
+npm run setup:db
+```
+
+📖 [Full PostgreSQL guide](docs/setup-postgresql.md) · [SQLite guide](docs/setup-sqlite.md)
 
 ---
 
-## Usage
+## 💻 Usage
 
-### Simple single-turn question
+### Simplest — one-liner setup
 
 ```typescript
 import { createEduAI } from './src/index';
@@ -90,10 +193,10 @@ const answer2 = await ai.ask("Explain photosynthesis", {
   contextKey: "biology"
 });
 
-ai.printSavings(); // See how much you saved
+ai.printSavings(); // → Saved 820 tokens (67%)
 ```
 
-### Multi-turn chat session (conversational tutor)
+### Multi-turn conversational tutor
 
 ```typescript
 const session = ai.createSession({
@@ -107,32 +210,30 @@ await session.chat("How is it different from meiosis?"); // remembers previous c
 session.printHistory();
 ```
 
-### Local embeddings — no OpenAI needed
+### Local embeddings — completely free, no OpenAI needed
 
 ```typescript
 import { pipeline } from "@xenova/transformers";
 
 const extractor = await pipeline("feature-extraction", "Xenova/all-MiniLM-L6-v2");
-const embeddingFn = async (text) => {
-  const out = await extractor(text, { pooling: "mean", normalize: true });
-  return Array.from(out.data);
-};
-
 const ai = createEduAI({
-  groqApiKey: process.env.GROQ_API_KEY,   // free
-  databaseUrl: process.env.DATABASE_URL,  // pgvector
-  embeddingFn,                            // no OPENAI_API_KEY needed
+  groqApiKey: process.env.GROQ_API_KEY,  // free
+  databaseUrl: process.env.DATABASE_URL, // pgvector
+  embeddingFn: async (text) => {
+    const out = await extractor(text, { pooling: "mean", normalize: true });
+    return Array.from(out.data);
+  },
   embeddingDimension: 384,
 });
 ```
 
-📖 Full guide: [docs/embeddings-locales.md](docs/embeddings-locales.md)
+📖 [Local embeddings guide](docs/embeddings-locales.md)
 
 ---
 
 ## 🔗 LMS Integration — Moodle and Canvas
 
-EduTokenSaver connects directly to your Moodle or Canvas instance so the AI tutor automatically has the real course content as context.
+Connect directly to your Moodle or Canvas instance so the AI tutor automatically uses real course content as context.
 
 ### Moodle
 
@@ -140,19 +241,12 @@ EduTokenSaver connects directly to your Moodle or Canvas instance so the AI tuto
 import { MoodleAdapter } from './src/lms/MoodleAdapter';
 
 const moodle = new MoodleAdapter({
-  baseUrl: process.env.MOODLE_BASE_URL!,    // https://moodle.myschool.edu
-  wsToken: process.env.MOODLE_WS_TOKEN!,    // from Moodle Web Services
-  lang: "en",
+  baseUrl: process.env.MOODLE_BASE_URL!,
+  wsToken: process.env.MOODLE_WS_TOKEN!,
 });
 
-// Test connection
-const test = await moodle.testConnection();
-console.log(test.message);
-
-// Get course context (topics, resources, assignments)
 const context = await moodle.getCourseContext(42); // Moodle course ID
 
-// Ask the AI tutor grounded in real course content
 const answer = await ai.ask("What topics does this course cover?", {
   systemPrompt: context.systemPrompt,  // real Moodle content
   contextKey: context.contextKey,      // "moodle-course-42"
@@ -165,47 +259,20 @@ const answer = await ai.ask("What topics does this course cover?", {
 import { CanvasAdapter } from './src/lms/CanvasAdapter';
 
 const canvas = new CanvasAdapter({
-  baseUrl: process.env.CANVAS_BASE_URL!,          // https://canvas.instructure.com
-  accessToken: process.env.CANVAS_ACCESS_TOKEN!,  // Canvas personal access token
-  lang: "en",
+  baseUrl: process.env.CANVAS_BASE_URL!,
+  accessToken: process.env.CANVAS_ACCESS_TOKEN!,
 });
 
 const context = await canvas.getCourseContext("123456");
-
-const session = ai.createSession({
-  systemPrompt: context.systemPrompt,
-  contextKey: context.contextKey,  // "canvas-course-123456"
-});
+const session = ai.createSession({ systemPrompt: context.systemPrompt, contextKey: context.contextKey });
 await session.chat("What assignments are due this week?");
 ```
 
-### Environment variables for LMS
-
-```env
-# Moodle
-MOODLE_BASE_URL=https://moodle.myschool.edu
-MOODLE_WS_TOKEN=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-
-# Canvas
-CANVAS_BASE_URL=https://canvas.instructure.com
-CANVAS_ACCESS_TOKEN=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-```
-
-📖 Step-by-step setup guide: [docs/lms-integration.md](docs/lms-integration.md)
+📖 [Full LMS integration guide](docs/lms-integration.md)
 
 ---
 
-## Supported Providers
-
-| Provider | Cost | Models | Speed |
-|---|---|---|---|
-| **Groq** | **Free** | Llama 4 Scout, Llama 3.3 70B | ⚡⚡⚡ |
-| OpenAI | ~$0.15/M tokens | gpt-4o-mini | ⚡⚡ |
-| Gemini | ~$0.07/M tokens | gemini-2.0-flash | ⚡⚡⚡ |
-
----
-
-## Examples
+## 🧪 Examples
 
 | Example | Command | Description |
 |---|---|---|
@@ -219,11 +286,69 @@ CANVAS_ACCESS_TOKEN=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 
 ---
 
-## License
+## 🤝 Contributing
+
+Want to improve EduTokenSaver? Read [CONTRIBUTING.md](CONTRIBUTING.md).
+
+Areas where we need help most:
+- [ ] Python examples (Flask / FastAPI)
+- [ ] Google Classroom integration
+- [ ] Blackboard integration
+- [ ] Visual savings dashboard
+- [ ] WhatsApp Business integration for education
+
+---
+
+## ❓ FAQ
+
+<details>
+<summary><b>Do I need to pay anything to use this?</b></summary>
+
+No. Groq is completely free and Neon.tech has a permanent free tier. You can run this at **$0 cost**.
+</details>
+
+<details>
+<summary><b>Can the cache return wrong answers?</b></summary>
+
+No. The similarity threshold (88%) ensures responses are only reused for very similar questions. For distinct questions, it always calls the LLM.
+</details>
+
+<details>
+<summary><b>Can I use it without OpenAI?</b></summary>
+
+Yes. With just `GROQ_API_KEY` it works with in-memory or SQLite cache. For semantic cache without OpenAI, use `embeddingFn` with `@xenova/transformers`.
+</details>
+
+<details>
+<summary><b>Can I integrate it into my existing tutor?</b></summary>
+
+Yes. You can drop in just the `SemanticCache` or just the `LLMRouter` into your existing code — they are fully independent modules.
+</details>
+
+<details>
+<summary><b>Does it support multiple languages?</b></summary>
+
+Yes. Groq (Llama 4) and OpenAI models are multilingual. The cache also works across languages.
+</details>
+
+---
+
+## 📄 License
 
 MIT — Free for personal, educational, and commercial use.
 
 ---
 
-**Made with ❤️ by [Techcolca](https://github.com/Techcolca)**  
-**Powered by the technology behind [EduVirtual](https://eduvirtual.ca)** — AI educational platform for institutions
+<div align="center">
+
+**Made with ❤️ by [Techcolca](https://github.com/Techcolca)**
+
+Powered by the technology behind **[EduVirtual](https://eduvirtual.ca)** — AI educational platform for institutions
+
+*Using this at your institution? [Open an Issue](https://github.com/Techcolca/edu-token-saver/issues) and tell us — we'd love to hear about it.*
+
+---
+
+⭐ **If this project saves you money, give it a star — it helps more educators find it** ⭐
+
+</div>
