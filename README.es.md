@@ -11,7 +11,7 @@
 [![Stars](https://img.shields.io/github/stars/Techcolca/edu-token-saver?style=social)](https://github.com/Techcolca/edu-token-saver/stargazers)
 [![EduVirtual](https://img.shields.io/badge/Probado%20en-EduVirtual.ca-blueviolet)](https://eduvirtual.ca)
 
-**🌐 [English version →](README.en.md)**
+**🌐 [English version →](README.md)**
 
 </div>
 
@@ -27,7 +27,7 @@
 
 - [¿Qué problema resuelve?](#-qué-problema-resuelve)
 - [¿Para quién es esto?](#-para-quién-es-esto)
-- [¿Por qué EduTokenSaver y no otra solución?](#-por-qué-edutokensaver-y-no-otra-solución)
+- [¿Por qué EduTokenSaver?](#-por-qué-edutokensaver-y-no-otra-solución)
 - [¿Cómo funciona?](#-cómo-funciona)
 - [Ahorro estimado](#-ahorro-estimado-por-volumen)
 - [Instalación rápida](#-instalación-rápida-5-minutos)
@@ -110,7 +110,7 @@ Pregunta del estudiante
 
 1. **Vector semántico** — Convierte cada pregunta en un vector matemático usando embeddings
 2. **Búsqueda por similitud** — Busca respuestas similares (≥88%) usando HNSW en pgvector
-3. **Router de proveedores** — Si no hay caché, elige el proveedor más económico: **Groq → Gemini → OpenAI**
+3. **Router de proveedores** — Si no hay caché: **Groq (gratis) → Gemini → OpenAI**
 4. **Guarda para el futuro** — La nueva respuesta se almacena con su vector
 
 📖 Explicación detallada: [docs/how-it-works.md](docs/how-it-works.md)
@@ -206,7 +206,7 @@ const session = ai.createSession({
 });
 
 await session.chat("¿Qué es la mitosis?");
-await session.chat("¿Y cómo se diferencia de la meiosis?"); // recuerda la conversación
+await session.chat("¿Y cómo se diferencia de la meiosis?");
 session.printHistory();
 ```
 
@@ -217,8 +217,8 @@ import { pipeline } from "@xenova/transformers";
 
 const extractor = await pipeline("feature-extraction", "Xenova/all-MiniLM-L6-v2");
 const ai = createEduAI({
-  groqApiKey: process.env.GROQ_API_KEY,  // gratis
-  databaseUrl: process.env.DATABASE_URL, // pgvector
+  groqApiKey: process.env.GROQ_API_KEY,
+  databaseUrl: process.env.DATABASE_URL,
   embeddingFn: async (text) => {
     const out = await extractor(text, { pooling: "mean", normalize: true });
     return Array.from(out.data);
@@ -245,7 +245,7 @@ const moodle = new MoodleAdapter({
   wsToken: process.env.MOODLE_WS_TOKEN!,
 });
 
-const context = await moodle.getCourseContext(42); // ID del curso en Moodle
+const context = await moodle.getCourseContext(42);
 const respuesta = await ai.ask("¿Qué temas tiene este curso?", {
   systemPrompt: context.systemPrompt,
   contextKey: context.contextKey,
@@ -295,30 +295,6 @@ await session.chat("¿Cuáles son las tareas de esta semana?");
 - [ ] Integración con Blackboard
 - [ ] Panel de estadísticas visual
 - [ ] Integración con WhatsApp Business para educación
-
----
-
-## 📦 Estructura del proyecto
-
-```
-edu-token-saver/
-├── src/
-│   ├── cache/
-│   │   ├── SemanticCache.ts    # Caché con pgvector HNSW (70% ahorro)
-│   │   ├── SqliteCache.ts      # Caché SQLite persistente (30-45% ahorro)
-│   │   └── SimpleCache.ts      # Caché en memoria (sin instalación)
-│   ├── lms/
-│   │   ├── MoodleAdapter.ts    # Conector Moodle REST API
-│   │   └── CanvasAdapter.ts    # Conector Canvas REST API
-│   ├── router/
-│   │   └── llmRouter.ts        # Router multi-proveedor con fallback
-│   ├── session/
-│   │   └── ChatSession.ts      # Sesiones multi-turno con historial
-│   └── index.ts                # API principal (EduAI)
-├── examples/                   # 7 ejemplos listos para correr
-├── docs/                       # Guías detalladas
-└── .env.example
-```
 
 ---
 

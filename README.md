@@ -11,7 +11,7 @@
 [![Stars](https://img.shields.io/github/stars/Techcolca/edu-token-saver?style=social)](https://github.com/Techcolca/edu-token-saver/stargazers)
 [![EduVirtual](https://img.shields.io/badge/Battle--tested%20at-EduVirtual.ca-blueviolet)](https://eduvirtual.ca)
 
-**🌐 [Versión en español →](README.md)**
+**🌐 [Versión en español →](README.es.md)**
 
 </div>
 
@@ -248,8 +248,8 @@ const moodle = new MoodleAdapter({
 const context = await moodle.getCourseContext(42); // Moodle course ID
 
 const answer = await ai.ask("What topics does this course cover?", {
-  systemPrompt: context.systemPrompt,  // real Moodle content
-  contextKey: context.contextKey,      // "moodle-course-42"
+  systemPrompt: context.systemPrompt,
+  contextKey: context.contextKey,
 });
 ```
 
